@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Trang riêng</title><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6efe2;color:#4a3426;font:16px system-ui,sans-serif}
+form{display:grid;gap:10px;width:min(320px,90vw)}input[type=password]{font-size:18px;padding:10px;border:1px solid #cdb99c;border-radius:10px}
+button{font-size:17px;padding:10px;border:0;border-radius:10px;background:#4a3426;color:#fffaf0}#e{min-height:1.4em;color:#b0503a;margin:0}
+@media (prefers-color-scheme:dark){body{background:#211a15;color:#efe3d3}}
+</style></head><body><form id="f"><b>Trang riêng</b>
+<input id="p" type="password" autocomplete="current-password" placeholder="Mật khẩu" autofocus>
+<label><input id="r" type="checkbox"> Nhớ trên máy này</label>
+<label><input type="checkbox" onchange="document.getElementById('p').type=this.checked?'text':'password'"> Hiện mật khẩu (bộ gõ tiếng Việt có thể đổi số thành dấu)</label><button>Mở</button><p id="e"></p></form>
+<script>
+const D={"salt":"iBSedBm/eX+OlJ5z9iWq9A==","data":"ykXyd5gKmKm66qSD/uKK63rjZ0lbpmi/JxeoREXPE7wmpAaxC/ljTpsIULefpGhMU6hAYDYpgB6EuoFVh3q33fJp09TYe3037rBJ4AmBw7Xs/sArHlJeMOROUt1AXqUkbxxlH0BhoStZsbL1VX2Dglll3bOrFyKiIihla92ITHNvfXt8VwWoY9Q0R3Kew0zkKJ8kvUxKGXPDw5ult8ZXhY7ahyQxLHv/w7l3gCpJWzzzUosD3H5ypm6w91tMAx+XTDvZcndaXMGopFPvNx06JOSIR4zCqTVuf47XDjmvGZHnY+w93GpFuOKAt8ByE+iSh+OQMV65fg3XyQWWYqeV5S6GkgsHnNVpAfe4YjDGePQMGKUSxegsf8WIq1Ndt6piQ9HNS0OvDsnf0/P128u3allDyfSEEIj6hjRwWFZpU99b3GvoZz5y40z9vWq1triAnxHdq3rCoabsRO4HZrzjsu514ct7udR+6VR/tXw7m+SL3S9XZIAzcCaBZ0NTsU7PyuWDt75221yM1Xf8/yXLA0XGguhXOR/nEW9sUuKKZprOmZ4GXkNm1SKsyuM6Hp7GwarQDrX/xHCM7QsXcpGqp/+6p7Lfrc2rwTu4+Q1stj5et4TZl4G0H/axxSHvPv+yj5NA41NMl7nsjh16bxHNUEtmYFYcLFYaTMXParV2X10jaLqUR8IHdukKHM0uY0MnDQhL5gGoTRmy875kjPop950CGVlHU/mMLBE8Afq7Ba+h50Fu9ZR1sg/JssMtsOH5EL5x0MztNRQLWMMlCFGoUOxUmUzvF5HdInQmyyMCfY+jFlJzk5ykwYQkteQNa9KROL/gx4v4cEo8OcGRC4gZt2hmOb2OS16xTe+/zh1pe07zmTFdw6qRq4JFsTBF8iS79gEqFA=="};
+const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const u=b(D.data);
+const show=async k=>{const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
+const raw=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',k))));sessionStorage.setItem('pbk',raw);
+if(document.getElementById('r').checked)localStorage.setItem('pbk',raw);document.open();document.write(new TextDecoder().decode(t));document.close()};
+(async()=>{const s=sessionStorage.getItem('pbk')||localStorage.getItem('pbk');if(!s)return;
+try{document.getElementById('r').checked=!!localStorage.getItem('pbk');await show(await crypto.subtle.importKey('raw',b(s),'AES-GCM',true,['decrypt']))}
+catch(x){localStorage.removeItem('pbk');sessionStorage.removeItem('pbk')}})();
+document.getElementById('f').onsubmit=async v=>{v.preventDefault();const e=document.getElementById('e');e.textContent='Đang mở…';
+try{const p=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('p').value),'PBKDF2',false,['deriveKey']);
+await show(await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(D.salt),iterations:600000,hash:'SHA-256'},p,{name:'AES-GCM',length:256},true,['decrypt']))}
+catch(x){e.textContent='Sai mật khẩu'}};
+</script></body></html>
